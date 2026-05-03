@@ -1,0 +1,1201 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Người Hùng Hòa Bình</title>
+    <style>
+        :root {
+            --primary: #1a73e8;
+            --success: #0d904f;
+            --danger: #d93025;
+            --warning: #e6a817;
+            --bg: #f0f4f8;
+            --card: #ffffff;
+            --text: #202124;
+            --text-light: #5f6368;
+            --border: #e0e0e0;
+            --shadow: 0 4px 24px rgba(0, 0, 0, 0.08);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', 'Roboto', 'Arial', sans-serif;
+            background: linear-gradient(135deg, #e8f0fe 0%, #e6e6fa 30%, #fff5e6 60%, #e8f5e9 100%);
+            background-size: 400% 400%;
+            animation: gradientShift 15s ease infinite;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 16px;
+            user-select: none;
+        }
+
+        @keyframes gradientShift {
+            0%, 100% { background-position: 0% 50%; }
+            25% { background-position: 100% 0%; }
+            50% { background-position: 100% 100%; }
+            75% { background-position: 0% 100%; }
+        }
+
+        @keyframes floatUp {
+            0% { opacity: 1; transform: translateY(0) scale(1); }
+            100% { opacity: 0; transform: translateY(-120px) scale(1.4); }
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.06); }
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            20% { transform: translateX(-8px); }
+            40% { transform: translateX(8px); }
+            60% { transform: translateX(-6px); }
+            80% { transform: translateX(6px); }
+        }
+
+        @keyframes confettiDrop {
+            0% { transform: translateY(-100vh) rotate(0deg); opacity: 1; }
+            100% { transform: translateY(110vh) rotate(720deg); opacity: 0; }
+        }
+
+        @keyframes slideUp {
+            from { opacity: 0; transform: translateY(30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes glowPulse {
+            0%, 100% { box-shadow: 0 0 8px rgba(26, 115, 232, 0.3); }
+            50% { box-shadow: 0 0 28px rgba(26, 115, 232, 0.7); }
+        }
+
+        @keyframes bonusHighlight {
+            0%, 100% { background: #fff8e1; }
+            50% { background: #ffecb3; }
+        }
+
+        .container {
+            width: 100%;
+            max-width: 720px;
+            background: var(--card);
+            border-radius: 24px;
+            box-shadow: var(--shadow);
+            padding: 28px 24px 24px;
+            position: relative;
+            overflow: hidden;
+            animation: slideUp 0.5s ease-out;
+        }
+
+        .container::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 5px;
+            background: linear-gradient(90deg, #1a73e8, #0d904f, #e6a817, #d93025);
+            border-radius: 24px 24px 0 0;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        .header .icon-row {
+            font-size: 40px;
+            margin-bottom: 4px;
+        }
+
+        .header h1 {
+            font-size: 1.6rem;
+            font-weight: 700;
+            color: var(--text);
+            line-height: 1.3;
+        }
+
+        .header .subtitle {
+            font-size: 0.85rem;
+            color: var(--text-light);
+            margin-top: 4px;
+        }
+
+        /* Scoreboard */
+        .scoreboard {
+            display: flex;
+            justify-content: center;
+            gap: 16px;
+            margin-bottom: 16px;
+            flex-wrap: wrap;
+        }
+
+        .team-card {
+            flex: 1;
+            min-width: 130px;
+            max-width: 220px;
+            background: #f8fafd;
+            border: 2px solid var(--border);
+            border-radius: 16px;
+            padding: 12px 10px;
+            text-align: center;
+            transition: all 0.3s ease;
+            position: relative;
+        }
+
+        .team-card.active-turn {
+            border-color: #1a73e8;
+            background: #e8f0fe;
+            animation: glowPulse 1.5s ease-in-out infinite;
+        }
+
+        .team-card.winner-card {
+            border-color: #0d904f !important;
+            background: #e8f5e9 !important;
+            animation: pulse 0.6s ease-in-out 3;
+        }
+
+        .team-emoji {
+            font-size: 32px;
+        }
+
+        .team-name {
+            font-weight: 700;
+            font-size: 0.9rem;
+            color: var(--text);
+            margin: 2px 0;
+        }
+
+        .team-score {
+            font-size: 1.8rem;
+            font-weight: 800;
+            color: #1a73e8;
+            transition: all 0.3s ease;
+        }
+
+        .team-score.bump {
+            animation: pulse 0.4s ease-in-out;
+        }
+
+        /* Turn indicator */
+        .turn-indicator {
+            text-align: center;
+            font-weight: 700;
+            font-size: 0.95rem;
+            color: #1a73e8;
+            margin-bottom: 12px;
+            min-height: 22px;
+        }
+
+        .turn-indicator .highlight {
+            background: #e8f0fe;
+            padding: 2px 8px;
+            border-radius: 8px;
+        }
+
+        /* Round info */
+        .round-info {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 8px;
+            font-size: 0.85rem;
+            color: var(--text-light);
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 6px;
+            background: #e0e0e0;
+            border-radius: 6px;
+            margin-bottom: 18px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #1a73e8, #0d904f);
+            border-radius: 6px;
+            transition: width 0.5s ease;
+        }
+
+        /* Character speech box */
+        .speech-box {
+            background: linear-gradient(135deg, #f8f9ff, #f3f0ff);
+            border: 2px solid #d4d0ff;
+            border-radius: 20px;
+            padding: 18px 16px;
+            margin-bottom: 16px;
+            position: relative;
+            min-height: 90px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .speech-box .avatar-emoji {
+            font-size: 50px;
+            flex-shrink: 0;
+        }
+
+        .speech-box .speech-text {
+            font-size: 0.95rem;
+            line-height: 1.6;
+            color: #2c2c2c;
+            font-style: italic;
+        }
+
+        .speech-box .speech-text::before {
+            content: "« ";
+            font-weight: 700;
+            color: #7c4dff;
+        }
+
+        .speech-box .speech-text::after {
+            content: " »";
+            font-weight: 700;
+            color: #7c4dff;
+        }
+
+        /* Answer buttons */
+        .answer-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-bottom: 12px;
+        }
+
+        .btn-answer {
+            padding: 14px 12px;
+            font-size: 0.9rem;
+            font-weight: 600;
+            border: 2px solid var(--border);
+            border-radius: 14px;
+            background: #fff;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            color: var(--text);
+            text-align: center;
+            position: relative;
+        }
+
+        .btn-answer:hover {
+            background: #e8f0fe;
+            border-color: #1a73e8;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(26, 115, 232, 0.15);
+        }
+
+        .btn-answer:active {
+            transform: scale(0.96);
+        }
+
+        .btn-answer.correct-flash {
+            background: #e8f5e9 !important;
+            border-color: #0d904f !important;
+            animation: pulse 0.5s ease-in-out;
+            font-size: 1rem;
+        }
+
+        .btn-answer.wrong-flash {
+            background: #fce8e6 !important;
+            border-color: #d93025 !important;
+            animation: shake 0.5s ease-in-out;
+        }
+
+        .btn-answer:disabled {
+            pointer-events: none;
+            opacity: 0.7;
+        }
+
+        /* Bonus section */
+        .bonus-section {
+            display: none;
+            background: #fff8e1;
+            border: 2px solid #ffcc02;
+            border-radius: 16px;
+            padding: 16px;
+            margin-bottom: 14px;
+            animation: slideUp 0.4s ease-out, bonusHighlight 2s ease-in-out 3;
+        }
+
+        .bonus-section.active {
+            display: block;
+        }
+
+        .bonus-section .bonus-title {
+            font-weight: 700;
+            font-size: 1rem;
+            color: #e6a817;
+            margin-bottom: 4px;
+        }
+
+        .bonus-section .bonus-subtitle {
+            font-size: 0.8rem;
+            color: #5f6368;
+            margin-bottom: 10px;
+        }
+
+        .bonus-section .bonus-info-box {
+            background: #fff;
+            border: 1px dashed #e6a817;
+            border-radius: 10px;
+            padding: 10px 12px;
+            margin-bottom: 10px;
+            font-size: 0.85rem;
+            color: #5f6368;
+            line-height: 1.5;
+        }
+
+        .bonus-section .bonus-info-box strong {
+            color: #202124;
+        }
+
+        .bonus-controls {
+            display: flex;
+            gap: 8px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .bonus-counter {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            background: #fff;
+            border-radius: 12px;
+            padding: 8px 12px;
+            border: 1px solid #e0e0e0;
+        }
+
+        .bonus-counter button {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            border: 2px solid #e6a817;
+            background: #fff;
+            color: #e6a817;
+            font-size: 1.3rem;
+            font-weight: 700;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s;
+            line-height: 1;
+        }
+
+        .bonus-counter button:hover {
+            background: #e6a817;
+            color: #fff;
+        }
+
+        .bonus-counter button:disabled {
+            border-color: #ccc;
+            color: #ccc;
+            cursor: not-allowed;
+            background: #f5f5f5;
+        }
+
+        .bonus-counter .bonus-count {
+            font-size: 1.6rem;
+            font-weight: 800;
+            color: #e6a817;
+            min-width: 40px;
+            text-align: center;
+        }
+
+        .bonus-list {
+            margin-top: 10px;
+            max-height: 150px;
+            overflow-y: auto;
+            font-size: 0.8rem;
+        }
+
+        .bonus-list .bonus-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 6px 10px;
+            background: #fff;
+            border-radius: 8px;
+            margin-bottom: 4px;
+            animation: slideUp 0.3s ease-out;
+        }
+
+        .bonus-item .remove-bonus {
+            background: #fce8e6;
+            color: #d93025;
+            border: none;
+            border-radius: 50%;
+            width: 24px;
+            height: 24px;
+            cursor: pointer;
+            font-weight: 700;
+            font-size: 0.8rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s;
+        }
+
+        .bonus-item .remove-bonus:hover {
+            background: #d93025;
+            color: #fff;
+        }
+
+        .bonus-total {
+            font-weight: 700;
+            color: #0d904f;
+            font-size: 0.9rem;
+            margin-top: 6px;
+            text-align: right;
+        }
+
+        /* Actions */
+        .actions {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .btn-next {
+            flex: 1;
+            min-width: 140px;
+            padding: 12px;
+            font-weight: 700;
+            font-size: 0.95rem;
+            border: none;
+            border-radius: 14px;
+            cursor: pointer;
+            transition: all 0.2s;
+            color: #fff;
+            background: #1a73e8;
+        }
+
+        .btn-next:hover {
+            background: #1557b0;
+            transform: translateY(-2px);
+            box-shadow: 0 6px 18px rgba(26, 115, 232, 0.3);
+        }
+
+        .btn-next:disabled {
+            background: #a0c4f1;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+
+        .btn-reset {
+            padding: 12px 18px;
+            font-weight: 600;
+            font-size: 0.9rem;
+            border: 2px solid #d93025;
+            border-radius: 14px;
+            cursor: pointer;
+            background: #fff;
+            color: #d93025;
+            transition: all 0.2s;
+        }
+
+        .btn-reset:hover {
+            background: #fce8e6;
+        }
+
+        /* Result overlay */
+        .game-over-overlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 100;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .game-over-overlay.active {
+            display: flex;
+        }
+
+        .game-over-card {
+            background: #fff;
+            border-radius: 24px;
+            padding: 30px 22px;
+            text-align: center;
+            max-width: 420px;
+            width: 90%;
+            animation: slideUp 0.5s ease-out;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+        }
+
+        .game-over-card .trophy {
+            font-size: 64px;
+            animation: pulse 1s ease-in-out infinite;
+        }
+
+        .game-over-card h2 {
+            font-size: 1.4rem;
+            margin: 8px 0;
+        }
+
+        .game-over-card .winner-name {
+            font-size: 1.1rem;
+            font-weight: 700;
+            color: #0d904f;
+        }
+
+        .final-scores {
+            display: flex;
+            justify-content: center;
+            gap: 30px;
+            margin: 14px 0;
+        }
+
+        .btn-replay {
+            padding: 12px 28px;
+            font-weight: 700;
+            font-size: 0.95rem;
+            background: #1a73e8;
+            color: #fff;
+            border: none;
+            border-radius: 14px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .btn-replay:hover {
+            background: #1557b0;
+            transform: scale(1.04);
+        }
+
+        .float-score {
+            position: fixed;
+            pointer-events: none;
+            font-weight: 800;
+            font-size: 1.4rem;
+            z-index: 200;
+            animation: floatUp 1.2s ease-out forwards;
+        }
+
+        .confetti-piece {
+            position: fixed;
+            width: 12px;
+            height: 12px;
+            border-radius: 3px;
+            z-index: 199;
+            pointer-events: none;
+            animation: confettiDrop 3s linear forwards;
+        }
+
+        .turn-notify {
+            text-align: center;
+            padding: 6px;
+            background: #e8f0fe;
+            border-radius: 10px;
+            font-weight: 600;
+            font-size: 0.85rem;
+            color: #1a73e8;
+            margin-bottom: 10px;
+            animation: slideUp 0.3s ease-out;
+        }
+
+        @media (max-width: 500px) {
+            .container {
+                padding: 18px 12px;
+            }
+            .answer-grid {
+                grid-template-columns: 1fr;
+            }
+            .header h1 {
+                font-size: 1.3rem;
+            }
+            .speech-box .avatar-emoji {
+                font-size: 38px;
+            }
+            .speech-box .speech-text {
+                font-size: 0.85rem;
+            }
+            .team-emoji {
+                font-size: 26px;
+            }
+            .team-score {
+                font-size: 1.4rem;
+            }
+            .bonus-controls {
+                flex-direction: column;
+                align-items: stretch;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container" id="gameContainer">
+        <!-- Header -->
+        <div class="header">
+            <h1>Người Hùng Hòa Bình</h1>
+            <p class="subtitle">Lắng nghe lời tự giới thiệu và đoán xem đó là ai</p>
+        </div>
+
+        <!-- Scoreboard -->
+        <div class="scoreboard">
+            <div class="team-card active-turn" id="team1Card">
+                <div class="team-emoji">🕊️</div>
+                <div class="team-name">ĐỘI CHIM BỒ CÂU</div>
+                <div class="team-score" id="team1Score">0</div>
+            </div>
+            <div class="team-card" id="team2Card">
+                <div class="team-emoji">🌿</div>
+                <div class="team-name">ĐỘI CÀNH Ô LIU</div>
+                <div class="team-score" id="team2Score">0</div>
+            </div>
+        </div>
+
+        <!-- Turn indicator -->
+        <div class="turn-indicator" id="turnIndicator">
+            🎤 Đến lượt: <span class="highlight">ĐỘI CHIM BỒ CÂU</span>
+        </div>
+
+        <!-- Progress -->
+        <div class="round-info">
+            <span id="roundLabel">Nhân vật 1 / 6</span>
+            <span id="timerDisplay">⏱️ 30s</span>
+        </div>
+        <div class="progress-bar">
+            <div class="progress-fill" id="progressFill" style="width: 0%;"></div>
+        </div>
+
+        <!-- Speech box -->
+        <div class="speech-box" id="speechBox">
+            <span class="avatar-emoji" id="avatarEmoji">🎭</span>
+            <span class="speech-text" id="speechText">
+                Đang tải thử thách...
+            </span>
+        </div>
+
+        <!-- Answer buttons -->
+        <div class="answer-grid" id="answerGrid">
+            <button class="btn-answer" data-index="0" disabled>---</button>
+            <button class="btn-answer" data-index="1" disabled>---</button>
+            <button class="btn-answer" data-index="2" disabled>---</button>
+            <button class="btn-answer" data-index="3" disabled>---</button>
+        </div>
+
+        <!-- Turn auto-switch notification -->
+        <div class="turn-notify" id="turnNotify" style="display:none;">
+            🔄 Lượt tiếp theo sẽ là: <strong id="nextTeamName">ĐỘI CÀNH Ô LIU</strong>
+        </div>
+
+        <!-- Bonus Section -->
+        <div class="bonus-section" id="bonusSection">
+            <div class="bonus-title">🌟 BONUS: Nêu đóng góp của nhân vật cho hòa bình</div>
+            <div class="bonus-subtitle">👩‍🏫 Học sinh phát biểu → Giáo viên nhấn nút [+] để cộng +5 điểm/ý đúng</div>
+
+            <div class="bonus-info-box" id="bonusInfoBox">
+                <strong>👤 Nhân vật:</strong> <span id="bonusCharName">---</span>
+            </div>
+
+            <div class="bonus-controls">
+                <span style="font-weight:600;">+5 điểm / ý đúng:</span>
+                <div class="bonus-counter">
+                    <button id="btnBonusMinus" disabled>−</button>
+                    <span class="bonus-count" id="bonusCount">0</span>
+                    <button id="btnBonusPlus">+</button>
+                </div>
+                <span style="font-size:0.85rem; color:#0d904f; font-weight:700;" id="bonusTotalLabel">
+                    Tổng bonus: 0 điểm
+                </span>
+            </div>
+
+            <div class="bonus-list" id="bonusList"></div>
+        </div>
+
+        <!-- Actions -->
+        <div class="actions">
+            <button class="btn-next" id="btnNext" disabled>⏭️ TIẾP TỤC (Sang đội tiếp theo)</button>
+            <button class="btn-reset" id="btnReset">🔄 Chơi lại</button>
+        </div>
+    </div>
+
+    <!-- Game Over Overlay -->
+    <div class="game-over-overlay" id="gameOverOverlay">
+        <div class="game-over-card">
+            <div class="trophy">🏆</div>
+            <h2>Trò chơi kết thúc!</h2>
+            <p class="winner-name" id="winnerName"></p>
+            <div class="final-scores">
+                <div>
+                    <div style="font-weight:700;">🕊️ Chim Bồ Câu</div>
+                    <div style="font-size:2rem; font-weight:800;" id="finalTeam1">0</div>
+                </div>
+                <div>
+                    <div style="font-weight:700;">🌿 Cành Ô Liu</div>
+                    <div style="font-size:2rem; font-weight:800;" id="finalTeam2">0</div>
+                </div>
+            </div>
+            <p style="color:#5f6368; margin-bottom:12px;" id="congratsMsg"></p>
+            <button class="btn-replay" onclick="location.reload()">🔄 Chơi lại từ đầu</button>
+        </div>
+    </div>
+ <!-- ============ GAME DATA ============ -->
+    <script src="charactors.js"></script>
+
+    <script>
+        (function() {
+           
+
+            // ============ GAME STATE ============
+            let scores = [0, 0];
+            let currentTeam = 0;
+            let currentCharIndex = 0;
+            let currentCorrectAnswer = null;
+            let isWaitingForNext = false;
+            let roundActive = false;
+            let bonusCount = 0;
+            let bonusItems = [];
+            let timerInterval = null;
+            let timeLeft = 30;
+            const TOTAL_CHARS = characters.length;
+
+            // ============ DOM REFS ============
+            const $team1Score = document.getElementById('team1Score');
+            const $team2Score = document.getElementById('team2Score');
+            const $team1Card = document.getElementById('team1Card');
+            const $team2Card = document.getElementById('team2Card');
+            const $turnIndicator = document.getElementById('turnIndicator');
+            const $roundLabel = document.getElementById('roundLabel');
+            const $timerDisplay = document.getElementById('timerDisplay');
+            const $progressFill = document.getElementById('progressFill');
+            const $speechText = document.getElementById('speechText');
+            const $avatarEmoji = document.getElementById('avatarEmoji');
+            const $answerGrid = document.getElementById('answerGrid');
+            const $bonusSection = document.getElementById('bonusSection');
+            const $bonusCharName = document.getElementById('bonusCharName');
+            const $bonusCount = document.getElementById('bonusCount');
+            const $bonusTotalLabel = document.getElementById('bonusTotalLabel');
+            const $bonusList = document.getElementById('bonusList');
+            const $btnBonusPlus = document.getElementById('btnBonusPlus');
+            const $btnBonusMinus = document.getElementById('btnBonusMinus');
+            const $btnNext = document.getElementById('btnNext');
+            const $btnReset = document.getElementById('btnReset');
+            const $turnNotify = document.getElementById('turnNotify');
+            const $nextTeamName = document.getElementById('nextTeamName');
+            const $gameOverOverlay = document.getElementById('gameOverOverlay');
+            const $winnerName = document.getElementById('winnerName');
+            const $finalTeam1 = document.getElementById('finalTeam1');
+            const $finalTeam2 = document.getElementById('finalTeam2');
+            const $congratsMsg = document.getElementById('congratsMsg');
+            const answerButtons = $answerGrid.querySelectorAll('.btn-answer');
+
+            // ============ HELPERS ============
+            function shuffle(arr) {
+                const a = arr.slice();
+                for (let i = a.length - 1; i > 0; i--) {
+                    const j = Math.floor(Math.random() * (i + 1));
+                    [a[i], a[j]] = [a[j], a[i]];
+                }
+                return a;
+            }
+
+            function updateScoreDisplay() {
+                $team1Score.textContent = scores[0];
+                $team2Score.textContent = scores[1];
+                $team1Score.classList.add('bump');
+                $team2Score.classList.add('bump');
+                setTimeout(() => {
+                    $team1Score.classList.remove('bump');
+                    $team2Score.classList.remove('bump');
+                }, 400);
+            }
+
+            function updateTurnUI() {
+                if (currentTeam === 0) {
+                    $team1Card.classList.add('active-turn');
+                    $team2Card.classList.remove('active-turn');
+                    $turnIndicator.innerHTML = '🎤 Đến lượt: <span class="highlight">ĐỘI CHIM BỒ CÂU</span>';
+                } else {
+                    $team2Card.classList.add('active-turn');
+                    $team1Card.classList.remove('active-turn');
+                    $turnIndicator.innerHTML = '🎤 Đến lượt: <span class="highlight">ĐỘI CÀNH Ô LIU</span>';
+                }
+            }
+
+            function spawnFloatingScore(text, color, x, y) {
+                const el = document.createElement('div');
+                el.className = 'float-score';
+                el.textContent = text;
+                el.style.left = x + 'px';
+                el.style.top = y + 'px';
+                el.style.color = color;
+                document.body.appendChild(el);
+                setTimeout(() => el.remove(), 1300);
+            }
+
+            function spawnConfetti(count = 40) {
+                const colors = ['#1a73e8', '#0d904f', '#e6a817', '#d93025', '#7c4dff', '#ff6d01',
+                    '#46bdc6', '#f06292', '#aed581', '#ffd54f'
+                ];
+                for (let i = 0; i < count; i++) {
+                    const piece = document.createElement('div');
+                    piece.className = 'confetti-piece';
+                    piece.style.left = Math.random() * 100 + '%';
+                    piece.style.top = -(Math.random() * 200) + 'px';
+                    piece.style.background = colors[Math.floor(Math.random() * colors.length)];
+                    piece.style.animationDuration = (2 + Math.random() * 3) + 's';
+                    piece.style.animationDelay = Math.random() * 1.5 + 's';
+                    document.body.appendChild(piece);
+                    setTimeout(() => piece.remove(), 5000);
+                }
+            }
+
+            function stopTimer() {
+                if (timerInterval) {
+                    clearInterval(timerInterval);
+                    timerInterval = null;
+                }
+                roundActive = false;
+            }
+
+            function startTimer() {
+                stopTimer();
+                timeLeft = 30;
+                $timerDisplay.textContent = '⏱️ ' + timeLeft + 's';
+                $timerDisplay.style.color = '#5f6368';
+                roundActive = true;
+                timerInterval = setInterval(() => {
+                    timeLeft--;
+                    $timerDisplay.textContent = '⏱️ ' + timeLeft + 's';
+                    if (timeLeft <= 5) {
+                        $timerDisplay.style.color = '#d93025';
+                    }
+                    if (timeLeft <= 0) {
+                        stopTimer();
+                        $timerDisplay.textContent = '⏱️ Hết giờ!';
+                        $timerDisplay.style.color = '#d93025';
+                        disableAllAnswers();
+                        highlightCorrectInGrid();
+                        updateBonusInfo();
+                        $bonusSection.classList.add('active');
+                        showTurnNotify();
+                        isWaitingForNext = true;
+                        $btnNext.disabled = false;
+                    }
+                }, 1000);
+            }
+
+            function disableAllAnswers() {
+                answerButtons.forEach(b => b.disabled = true);
+            }
+
+            function enableAllAnswers() {
+                answerButtons.forEach(b => b.disabled = false);
+            }
+
+            function highlightCorrectInGrid() {
+                answerButtons.forEach(b => {
+                    if (b.textContent === currentCorrectAnswer.name) {
+                        b.classList.add('correct-flash');
+                    }
+                });
+            }
+
+            function updateBonusInfo() {
+                if (currentCorrectAnswer) {
+                    $bonusCharName.textContent = currentCorrectAnswer.name;
+                }
+            }
+
+            function updateBonusDisplay() {
+                $bonusCount.textContent = bonusCount;
+                const totalBonus = bonusCount * 5;
+                $bonusTotalLabel.textContent = 'Tổng bonus: ' + totalBonus + ' điểm';
+                $btnBonusMinus.disabled = bonusCount <= 0;
+
+                $bonusList.innerHTML = '';
+                bonusItems.forEach((item, index) => {
+                    const div = document.createElement('div');
+                    div.className = 'bonus-item';
+                    div.innerHTML = `
+                        <span>💡 Ý #${index + 1}: ${item}</span>
+                        <button class="remove-bonus" data-index="${index}" title="Xóa ý này">✕</button>
+                    `;
+                    $bonusList.appendChild(div);
+                });
+
+                $bonusList.querySelectorAll('.remove-bonus').forEach(btn => {
+                    btn.addEventListener('click', function() {
+                        const idx = parseInt(this.getAttribute('data-index'));
+                        bonusItems.splice(idx, 1);
+                        bonusCount = bonusItems.length;
+                        scores[currentTeam] = Math.max(0, scores[currentTeam] -
+                        5);
+                        updateScoreDisplay();
+                        updateBonusDisplay();
+                    });
+                });
+            }
+
+            function showTurnNotify() {
+                const nextTeam = currentTeam === 0 ? 1 : 0;
+                const nextTeamName = nextTeam === 0 ? 'ĐỘI CHIM BỒ CÂU' : 'ĐỘI CÀNH Ô LIU';
+                $nextTeamName.textContent = nextTeamName;
+                $turnNotify.style.display = 'block';
+            }
+
+            function hideTurnNotify() {
+                $turnNotify.style.display = 'none';
+            }
+
+            function loadCharacter(index) {
+                if (index >= TOTAL_CHARS) {
+                    endGame();
+                    return;
+                }
+                stopTimer();
+                const char = characters[index];
+                currentCorrectAnswer = char;
+                bonusCount = 0;
+                bonusItems = [];
+                isWaitingForNext = false;
+                hideTurnNotify();
+                $btnNext.disabled = true;
+                $btnNext.textContent = '⏭️ TIẾP TỤC (Sang đội tiếp theo)';
+                $btnNext.style.background = '#1a73e8';
+                $bonusSection.classList.remove('active');
+                $bonusList.innerHTML = '';
+                enableAllAnswers();
+                answerButtons.forEach(b => {
+                    b.classList.remove('correct-flash', 'wrong-flash');
+                });
+
+                $roundLabel.textContent = 'Nhân vật ' + (index + 1) + ' / ' + TOTAL_CHARS;
+                $progressFill.style.width = ((index / TOTAL_CHARS) * 100) + '%';
+                $avatarEmoji.textContent = char.emoji;
+                $speechText.textContent = char.speech;
+
+                const allOptions = [char.name, ...char.wrongOptions];
+                const shuffled = shuffle(allOptions);
+                answerButtons.forEach((btn, i) => {
+                    btn.textContent = shuffled[i];
+                    btn.disabled = false;
+                });
+
+                updateTurnUI();
+                updateBonusDisplay();
+                startTimer();
+            }
+
+            function handleAnswer(selectedName) {
+                if (isWaitingForNext || !roundActive) return;
+                stopTimer();
+                disableAllAnswers();
+                roundActive = false;
+
+                const isCorrect = (selectedName === currentCorrectAnswer.name);
+
+                answerButtons.forEach(b => {
+                    if (b.textContent === selectedName) {
+                        if (isCorrect) {
+                            b.classList.add('correct-flash');
+                        } else {
+                            b.classList.add('wrong-flash');
+                        }
+                    }
+                    if (b.textContent === currentCorrectAnswer.name && !isCorrect) {
+                        b.classList.add('correct-flash');
+                    }
+                });
+
+                if (isCorrect) {
+                    scores[currentTeam] += 10;
+                    updateScoreDisplay();
+                    const card = currentTeam === 0 ? $team1Card : $team2Card;
+                    const rect = card.getBoundingClientRect();
+                    spawnFloatingScore('+10', '#0d904f', rect.left + rect.width / 2 - 20, rect.top -
+                    10);
+                } else {
+                    highlightCorrectInGrid();
+                }
+
+                bonusCount = 0;
+                bonusItems = [];
+                updateBonusInfo();
+                updateBonusDisplay();
+                $bonusSection.classList.add('active');
+
+                isWaitingForNext = true;
+                $btnNext.disabled = false;
+                $btnNext.textContent = '⏭️ TIẾP TỤC (Sang đội: ' + (currentTeam === 0 ? 'CÀNH Ô LIU' :
+                    'CHIM BỒ CÂU') + ')';
+                showTurnNotify();
+            }
+
+            function addBonus() {
+                if (!isWaitingForNext) return;
+                const note = prompt('📝 Nhập ghi chú cho ý bonus này (VD: "Nêu được vai trò lãnh đạo"):',
+                    'Ý kiến đóng góp');
+                if (note === null) return;
+                const label = note.trim() || ('Ý #' + (bonusItems.length + 1));
+                bonusItems.push(label);
+                bonusCount = bonusItems.length;
+                scores[currentTeam] += 5;
+                updateScoreDisplay();
+                const card = currentTeam === 0 ? $team1Card : $team2Card;
+                const rect = card.getBoundingClientRect();
+                spawnFloatingScore('+5', '#e6a817', rect.left + rect.width / 2 - 15, rect.top - 10);
+                updateBonusDisplay();
+            }
+
+            function removeBonus() {
+                if (!isWaitingForNext || bonusCount <= 0) return;
+                bonusItems.pop();
+                bonusCount = bonusItems.length;
+                scores[currentTeam] = Math.max(0, scores[currentTeam] - 5);
+                updateScoreDisplay();
+                updateBonusDisplay();
+            }
+
+            function nextCharacter() {
+                stopTimer();
+                roundActive = false;
+                hideTurnNotify();
+                currentTeam = currentTeam === 0 ? 1 : 0;
+                updateTurnUI();
+                currentCharIndex++;
+                if (currentCharIndex >= TOTAL_CHARS) {
+                    endGame();
+                    return;
+                }
+                $progressFill.style.width = ((currentCharIndex / TOTAL_CHARS) * 100) + '%';
+                loadCharacter(currentCharIndex);
+            }
+
+            function endGame() {
+                stopTimer();
+                roundActive = false;
+                disableAllAnswers();
+                $bonusSection.classList.remove('active');
+                $btnNext.disabled = true;
+                hideTurnNotify();
+                $timerDisplay.textContent = '⏱️ Kết thúc';
+                $timerDisplay.style.color = '#5f6368';
+                $team1Card.classList.remove('active-turn');
+                $team2Card.classList.remove('active-turn');
+                $turnIndicator.innerHTML = '🎉 <strong>Trò chơi kết thúc!</strong>';
+
+                if (scores[0] > scores[1]) {
+                    $winnerName.innerHTML = '🏆 ĐỘI CHIM BỒ CÂU CHIẾN THẮNG!';
+                    $congratsMsg.textContent =
+                        'Chúc mừng đội Chim Bồ Câu! Các bạn là những nhà ngoại giao hòa bình xuất sắc!';
+                    $team1Card.classList.add('winner-card');
+                } else if (scores[1] > scores[0]) {
+                    $winnerName.innerHTML = '🏆 ĐỘI CÀNH Ô LIU CHIẾN THẮNG!';
+                    $congratsMsg.textContent =
+                        'Chúc mừng đội Cành Ô Liu! Các bạn là những nhà ngoại giao hòa bình xuất sắc!';
+                    $team2Card.classList.add('winner-card');
+                } else {
+                    $winnerName.innerHTML = '🤝 HÒA NHAU!';
+                    $congratsMsg.textContent = 'Cả hai đội đều thể hiện tinh thần yêu chuộng hòa bình tuyệt vời!';
+                }
+
+                $finalTeam1.textContent = scores[0];
+                $finalTeam2.textContent = scores[1];
+                $gameOverOverlay.classList.add('active');
+                spawnConfetti(60);
+            }
+
+            function resetGame() {
+                stopTimer();
+                roundActive = false;
+                scores = [0, 0];
+                currentTeam = 0;
+                currentCharIndex = 0;
+                bonusCount = 0;
+                bonusItems = [];
+                isWaitingForNext = false;
+                hideTurnNotify();
+                updateScoreDisplay();
+                $team1Card.classList.remove('winner-card', 'active-turn');
+                $team2Card.classList.remove('winner-card', 'active-turn');
+                $gameOverOverlay.classList.remove('active');
+                $progressFill.style.width = '0%';
+                $timerDisplay.style.color = '#5f6368';
+                $bonusSection.classList.remove('active');
+                $bonusList.innerHTML = '';
+                $btnNext.disabled = true;
+                $btnNext.textContent = '⏭️ TIẾP TỤC (Sang đội tiếp theo)';
+                $btnNext.style.background = '#1a73e8';
+                enableAllAnswers();
+                updateBonusDisplay();
+                loadCharacter(0);
+            }
+
+            // ============ EVENT LISTENERS ============
+            $answerGrid.addEventListener('click', (e) => {
+                const btn = e.target.closest('.btn-answer');
+                if (!btn || btn.disabled) return;
+                if (isWaitingForNext || !roundActive) return;
+                handleAnswer(btn.textContent);
+            });
+
+            $btnBonusPlus.addEventListener('click', addBonus);
+            $btnBonusMinus.addEventListener('click', removeBonus);
+
+            $btnNext.addEventListener('click', () => {
+                if (!isWaitingForNext) return;
+                nextCharacter();
+            });
+
+            $btnReset.addEventListener('click', () => {
+                if (confirm('Bạn có chắc muốn chơi lại từ đầu? Tất cả điểm sẽ bị xóa.')) {
+                    resetGame();
+                }
+            });
+
+            document.addEventListener('keydown', (e) => {
+                if ($gameOverOverlay.classList.contains('active')) return;
+                if (e.key >= '1' && e.key <= '4' && !isWaitingForNext && roundActive) {
+                    const idx = parseInt(e.key) - 1;
+                    const btn = answerButtons[idx];
+                    if (btn && !btn.disabled) {
+                        btn.click();
+                    }
+                }
+                if (e.key === '+' || e.key === '=') {
+                    if (isWaitingForNext && $bonusSection.classList.contains('active')) {
+                        e.preventDefault();
+                        addBonus();
+                    }
+                }
+                if (e.key === '-') {
+                    if (isWaitingForNext && $bonusSection.classList.contains('active') && bonusCount >
+                        0) {
+                        e.preventDefault();
+                        removeBonus();
+                    }
+                }
+                if ((e.key === 'Enter' || e.key === ' ') && isWaitingForNext && !$btnNext.disabled) {
+                    e.preventDefault();
+                    nextCharacter();
+                }
+            });
+
+            // ============ INIT ============
+            loadCharacter(0);
+            console.log('🕊️ Người Hùng Hòa Bình đã sẵn sàng!');
+            console.log('   🎯 2 đội thay phiên mỗi lượt');
+            console.log('   ✅ Đoán đúng: +10 điểm');
+            console.log('   🌟 Bonus: GV nhấn [+] để cộng +5đ/ý, không giới hạn');
+            console.log('   🔄 Sau mỗi lượt: tự động đổi đội');
+            console.log('   ⌨️ Phím tắt: 1-4 chọn đáp án | + thêm bonus | - xóa bonus | Enter/Space tiếp tục');
+        })();
+    </script>
+</body>
+</html>
